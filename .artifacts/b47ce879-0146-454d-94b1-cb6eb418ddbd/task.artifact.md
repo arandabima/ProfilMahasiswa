@@ -1,0 +1,9 @@
+- `[x]` Modifikasi `MainActivity.kt` untuk State Management Dark Mode
+- `[x]` Modifikasi `ProfileScreen.kt`:
+    - `[x]` Implementasi State Management untuk fitur Edit
+    - `[x]` Update Data Diri & Kontak
+    - `[x]` Tambahkan Composable `HobbyCard`
+    - `[x]` Update `ProfilePhotoSection` (Image + painterResource)
+    - `[x]` Implementasi Tombol & Fungsi Share Profile (Intent)
+    - `[x]` Tambahkan Dark Mode Switch di `TopAppBar`
+- `[/]` Verifikasi Build & Jalankan Aplikasi
