@@ -110,7 +110,8 @@ Modifikasi project ini dengan menambahkan:
 - Screenshot preview (light + dark mode)
 - **Deadline: Pertemuan minggu depan**
 
----
+<img width="360" height="800" alt="image" src="https://github.com/user-attachments/assets/e3609c4e-fb0b-4cd6-a189-6d3b92aa3594" />
+<img width="360" height="800" alt="image" src="https://github.com/user-attachments/assets/e5c3f44f-835e-4998-8a77-947fc2b61d27" />
 
 ## 📚 Referensi
 
