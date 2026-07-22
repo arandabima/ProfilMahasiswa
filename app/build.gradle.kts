@@ -62,6 +62,9 @@ dependencies {
     // Material 3
     implementation(libs.androidx.material3)
 
+    // Coil for Image Loading
+    implementation(libs.coil.compose)
+
     // Material Icons Extended (opsional, untuk icon tambahan)
     implementation("androidx.compose.material:material-icons-extended")
 

@@ -2,6 +2,7 @@ package com.example.profilmahasiswa.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -17,11 +18,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import coil.compose.AsyncImage
 import com.example.profilmahasiswa.R
 import com.example.profilmahasiswa.ui.theme.ProfilMahasiswaTheme
 
@@ -30,6 +36,13 @@ import com.example.profilmahasiswa.ui.theme.ProfilMahasiswaTheme
 fun ProfileEditScreen() {
     // State management
     var isEditing by remember { mutableStateOf(false) }
+    var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
+
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        selectedImageUri = uri
+    }
     
     // Data profil
     var email by remember { mutableStateOf("ahmad.fauzi@student.ac.id") }
@@ -66,7 +79,11 @@ fun ProfileEditScreen() {
             Spacer(modifier = Modifier.height(16.dp))
 
             // Re-implementing ProfilePhotoSection to keep it standalone
-            ProfilePhotoSectionStandalone()
+            ProfilePhotoSectionStandalone(
+                imageUri = selectedImageUri,
+                isEditing = isEditing,
+                onImageClick = { launcher.launch("image/*") }
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -169,7 +186,11 @@ fun ProfileEditScreen() {
 }
 
 @Composable
-fun ProfilePhotoSectionStandalone() {
+fun ProfilePhotoSectionStandalone(
+    imageUri: Uri? = null,
+    isEditing: Boolean = false,
+    onImageClick: () -> Unit = {}
+) {
     Box(contentAlignment = Alignment.Center) {
         Box(
             modifier = Modifier
@@ -183,31 +204,64 @@ fun ProfilePhotoSectionStandalone() {
                         )
                     )
                 )
-                .border(5.dp, MaterialTheme.colorScheme.primary, CircleShape),
+                .border(5.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                .then(
+                    if (isEditing) Modifier.clickable { onImageClick() } else Modifier
+                ),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = Icons.Default.Person,
-                contentDescription = "Foto Profil",
-                modifier = Modifier.size(60.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer
-            )
+            if (imageUri != null) {
+                AsyncImage(
+                    model = imageUri,
+                    contentDescription = "Foto Profil",
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = "Foto Profil Default",
+                    modifier = Modifier.size(60.dp),
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+
+            // Overlay Kamera saat mode edit
+            if (isEditing) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.3f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.CameraAlt,
+                        contentDescription = "Ganti Foto",
+                        tint = Color.White,
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
+            }
         }
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .size(28.dp)
-                .clip(CircleShape)
-                .background(colorResource(id = R.color.colorSubmit))
-                .border(2.dp, Color.White, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.Check,
-                contentDescription = "Aktif",
-                tint = Color.White,
-                modifier = Modifier.size(16.dp)
-            )
+
+        // Badge Aktif (Hanya tampil jika tidak sedang mengedit)
+        if (!isEditing) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .background(colorResource(id = R.color.colorSubmit))
+                    .border(2.dp, Color.White, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = "Aktif",
+                    tint = Color.White,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
         }
     }
 }

@@ -1,10 +1,14 @@
 package com.example.profilmahasiswa.screens
 
 import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -28,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.profilmahasiswa.R
 import com.example.profilmahasiswa.ui.theme.ProfilMahasiswaTheme
 
@@ -54,6 +59,13 @@ fun ProfileScreen(
     // State untuk mode edit dan data profil
     // ============================================
     var isEditing by remember { mutableStateOf(false) }
+    var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
+
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        selectedImageUri = uri
+    }
     
     // Data profil menggunakan state agar reaktif saat diedit
     var nama by remember { mutableStateOf("Aranda Bimantara") }
@@ -101,8 +113,12 @@ fun ProfileScreen(
         ) {
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Fitur 3: Foto Profil menggunakan painterResource()
-            ProfilePhotoSection()
+            // Fitur 3: Foto Profil menggunakan painterResource() atau Coil AsyncImage
+            ProfilePhotoSection(
+                imageUri = selectedImageUri,
+                isEditing = isEditing,
+                onImageClick = { launcher.launch("image/*") }
+            )
 
             Spacer(modifier = Modifier.height(20.dp))
 
@@ -246,10 +262,14 @@ fun ProfileScreen(
 
 /**
  * Section Foto Profil.
- * Menggunakan Image dengan painterResource().
+ * Menggunakan Image dengan painterResource() atau AsyncImage dari Coil.
  */
 @Composable
-fun ProfilePhotoSection() {
+fun ProfilePhotoSection(
+    imageUri: Uri? = null,
+    isEditing: Boolean = false,
+    onImageClick: () -> Unit = {}
+) {
     Box(contentAlignment = Alignment.Center) {
         Box(
             modifier = Modifier
@@ -257,34 +277,70 @@ fun ProfilePhotoSection() {
                 .clip(CircleShape)
                 .background(
                     Brush.verticalGradient(
-                        listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.secondaryContainer)
+                        listOf(
+                            MaterialTheme.colorScheme.primaryContainer,
+                            MaterialTheme.colorScheme.secondaryContainer
+                        )
                     )
                 )
-                .border(4.dp, MaterialTheme.colorScheme.primary, CircleShape),
+                .border(4.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                .then(
+                    if (isEditing) Modifier.clickable { onImageClick() } else Modifier
+                ),
             contentAlignment = Alignment.Center
         ) {
-            // Gunakan file profile_picture di res/drawable
-            // Fallback ke ic_launcher jika file belum ada
-            Image(
-                painter = painterResource(id = R.drawable.ic_launcher_foreground),
-                contentDescription = "Foto Profil Asli",
-                modifier = Modifier.fillMaxSize().padding(10.dp),
-                contentScale = ContentScale.Crop
-            )
+            if (imageUri != null) {
+                AsyncImage(
+                    model = imageUri,
+                    contentDescription = "Foto Profil",
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                // Gunakan file profile_picture di res/drawable
+                // Fallback ke ic_launcher jika file belum ada
+                Image(
+                    painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                    contentDescription = "Foto Profil Default",
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(10.dp),
+                    contentScale = ContentScale.Crop
+                )
+            }
+
+            // Overlay Kamera saat mode edit
+            if (isEditing) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.3f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.CameraAlt,
+                        contentDescription = "Ganti Foto",
+                        tint = Color.White,
+                        modifier = Modifier.size(40.dp)
+                    )
+                }
+            }
         }
-        
-        // Badge Aktif
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 8.dp, bottom = 8.dp)
-                .size(32.dp)
-                .clip(CircleShape)
-                .background(Color(0xFF4CAF50))
-                .border(2.dp, Color.White, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(18.dp))
+
+        // Badge Aktif (Hanya tampil jika tidak sedang mengedit)
+        if (!isEditing) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 8.dp, bottom = 8.dp)
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFF4CAF50))
+                    .border(2.dp, Color.White, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(18.dp))
+            }
         }
     }
 }
